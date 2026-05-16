@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Æterna — 디지털 추모 플랫폼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #1D9E75;
+    --brand-light: #E1F5EE;
+    --brand-dark: #085041;
+    --brand-mid: #0F6E56;
+    --gold: #C9A84C;
+    --gold-light: #FBF5E6;
+    --bg: #FAFAF8;
+    --bg2: #F4F3EF;
+    --bg3: #EEEDE8;
+    --surface: #FFFFFF;
+    --txt: #1C1C1A;
+    --txt2: #5C5B57;
+    --txt3: #9C9B96;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --ad-bg: #FFFBF0;
+    --ad-border: #E8C96A;
+    --ad-txt: #7A5C00;
+    --r: 10px;
+    --rl: 16px;
+    --rxl: 24px;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Noto Sans KR', sans-serif;
+    --nav-h: 64px;
+    --top-h: 56px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412;
+      --bg2: #1C1C1A;
+      --bg3: #242422;
+      --surface: #1E1E1C;
+      --txt: #F0EFE8;
+      --txt2: #9C9B96;
+      --txt3: #5C5B57;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --brand-light: #0A2E22;
+      --gold-light: #2A2200;
+      --ad-bg: #241E00;
+      --ad-border: #7A5C00;
+      --ad-txt: #E8C96A;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg3);
+    font-family: var(--font-body);
+    color: var(--txt);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── 앱 셸 ── */
+  #app {
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── 상단바 ── */
+  #topbar {
+    height: var(--top-h);
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--brand);
+    letter-spacing: 0.04em;
+  }
+  .logo-sub {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--txt3);
+    font-weight: 300;
+    display: block;
+    margin-top: -2px;
+  }
+  .topbar-actions { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: none;
+    color: var(--txt2);
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .icon-btn:hover { background: var(--bg2); }
+  .notif-dot {
+    position: relative;
+  }
+  .notif-dot::after {
+    content: '';
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+    border: 1.5px solid var(--surface);
+  }
+
+  /* ── 스크롤 영역 ── */
+  #scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: calc(var(--nav-h) + 16px);
+    scroll-behavior: smooth;
+  }
+  #scroll-area::-webkit-scrollbar { display: none; }
+
+  /* ── 화면 전환 ── */
+  .screen { display: none; animation: fadeUp .22s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── 필터 탭 ── */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px 8px;
+    overflow-x: auto;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--surface);
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 400;
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--txt2);
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+    font-family: var(--font-body);
+  }
+  .chip:hover { background: var(--bg2); }
+  .chip.active {
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    border-color: var(--brand);
+    font-weight: 500;
+  }
+
+  /* ── 기일 알림 배너 ── */
+  .dday-banner {
+    margin: 12px 14px 0;
+    padding: 12px 14px;
+    background: var(--brand-light);
+    border: 0.5px solid var(--brand);
+    border-radius: var(--rl);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .dday-icon { font-size: 22px; color: var(--brand); flex-shrink: 0; }
+  .dday-info { flex: 1; }
+  .dday-title { font-size: 13px; font-weight: 500; color: var(--brand-dark); }
+  .dday-sub { font-size: 11px; color: var(--brand-mid); margin-top: 2px; }
+  .dday-cta {
+    flex-shrink: 0;
+    font-size: 12px; font-weight: 500;
+    color: var(--brand);
+    border: 0.5px solid var(--brand);
+    border-radius: 8px;
+    padding: 5px 10px;
+    background: var(--surface);
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+
+  /* ── 섹션 레이블 ── */
+  .sec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 8px;
+  }
+  .sec-title { font-size: 13px; font-weight: 500; color: var(--txt); }
+  .sec-more { font-size: 12px; color: var(--brand); cursor: pointer; }
+
+  /* ── 추모관 카드 ── */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--rl);
+    margin: 0 14px 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s;
+  }
+  .card:active { transform: scale(.985); }
+  .card:hover { border-color: var(--border2); }
+  .card-thumb {
+    height: 110px;
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 300;
+  }
+  .av-green { background: #E1F5EE; color: #085041; }
+  .av-amber { background: #FBF5E6; color: #7A5C00; }
+  .av-purple { background: #EEEDFE; color: #3C3489; }
+  .av-coral { background: #FAECE7; color: #712B13; }
+  .av-blue { background: #E6F1FB; color: #0C447C; }
+
+  .pill {
+    position: absolute;
+    top: 8px; right: 8px;
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 500;
+    font-family: var(--font-body);
+  }
+  .pill-premium { background: #EEEDFE; color: #3C3489; }
+  .pill-free { background: var(--bg3); color: var(--txt3); border: 0.5px solid var(--border2); }
+  .pill-dday { background: #FAEEDA; color: #633806; }
+  .pill-new { background: var(--brand-light); color: var(--brand-dark); }
+
+  .card-body { padding: 10px 14px 12px; }
+  .card-name { font-size: 15px; font-weight: 500; color: var(--txt); font-family: var(--font-display); letter-spacing: .01em; }
+  .card-sub { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+  .card-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 0.5px solid var(--border);
+    font-size: 11px;
+    color: var(--txt3);
+  }
+  .stat { display: flex; align-items: center; gap: 4px; }
+  .stat svg { width: 12px; height: 12px; }
+  .stat-cta { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--brand); }
+
+  /* ── 광고 카드 ── */
+  .ad-card {
+    margin: 0 14px 10px;
+    padding: 10px 12px;
+    background: var(--ad-bg);
+    border: 0.5px solid var(--ad-border);
+    border-radius: var(--rl);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+  }
+  .ad-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--r);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .ad-badge {
+    font-size: 9px;
+    color: var(--ad-txt);
+    border: 0.5px solid var(--ad-border);
+    border-radius: 3px;
+    padding: 1px 4px;
+    display: inline-block;
+    margin-bottom: 3px;
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+  .ad-title { font-size: 12px; font-weight: 500; color: var(--ad-txt); }
+  .ad-sub { font-size: 11px; color: var(--ad-txt); opacity: .7; margin-top: 1px; }
+  .ad-close {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 13px;
+    color: var(--ad-txt);
+    opacity: .5;
+    cursor: pointer;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: none;
+    border: none;
+  }
+  .ad-close:hover { opacity: 1; background: rgba(0,0,0,.06); }
+
+  /* ── 업그레이드 배너 ── */
+  .upgrade-banner {
+    margin: 0 14px 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--rl);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .upgrade-text { flex: 1; }
+  .upgrade-title { font-size: 13px; font-weight: 500; color: var(--txt); }
+  .upgrade-sub { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+  .upgrade-btn {
+    flex-shrink: 0;
+    padding: 7px 13px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--r);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+
+  /* ── FAB ── */
+  .fab-row { display: flex; justify-content: flex-end; padding: 0 14px 12px; }
+  .fab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: 28px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: background .15s, transform .1s;
+  }
+  .fab:active { transform: scale(.96); }
+  .fab:hover { background: var(--brand-mid); }
+
+  /* ── 추모관 상세 ── */
+  .detail-hero {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 24px 20px 18px;
+    text-align: center;
+  }
+  .detail-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 300;
+  }
+  .detail-name {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: .02em;
+    color: var(--txt);
+  }
+  .detail-dates { font-size: 12px; color: var(--txt3); margin-top: 4px; letter-spacing: .04em; }
+  .detail-stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--border);
+  }
+  .ds { text-align: center; }
+  .ds-num { font-size: 18px; font-weight: 500; color: var(--txt); }
+  .ds-label { font-size: 10px; color: var(--txt3); margin-top: 2px; letter-spacing: .04em; }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 14px;
+  }
+  .feat-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--rl);
+    padding: 12px 6px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .feat-btn:hover { border-color: var(--brand); background: var(--brand-light); }
+  .feat-btn:hover .feat-icon { color: var(--brand-dark); }
+  .feat-icon { font-size: 22px; color: var(--brand); margin-bottom: 5px; }
+  .feat-label { font-size: 10px; color: var(--txt2); }
+  .feat-badge {
+    display: inline-block;
+    font-size: 9px;
+    background: #EEEDFE;
+    color: #3C3489;
+    border-radius: 6px;
+    padding: 1px 4px;
+    margin-top: 3px;
+  }
+
+  .detail-section {
+    padding: 0 14px;
+    margin-bottom: 4px;
+  }
+  .detail-sec-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--txt3);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 14px 0 8px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 10px;
+  }
+
+  /* 타임라인 */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 12px; padding: 0 0 16px; position: relative; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: 5px; top: 14px;
+    width: 1px;
+    bottom: 0;
+    background: var(--border2);
+  }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--brand);
+    flex-shrink: 0;
+    margin-top: 3px;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+  .tl-content { flex: 1; }
+  .tl-title { font-size: 13px; font-weight: 500; color: var(--txt); }
+  .tl-sub { font-size: 12px; color: var(--txt2); margin-top: 2px; }
+  .tl-date { font-size: 11px; color: var(--txt3); margin-top: 3px; letter-spacing: .02em; }
+
+  /* 추모글 */
+  .tribute-list { display: flex; flex-direction: column; gap: 0; }
+  .tribute-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .tribute-item:last-child { border-bottom: none; }
+  .t-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--bg2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+    color: var(--txt2);
+    flex-shrink: 0;
+    font-family: var(--font-display);
+  }
+  .t-name { font-size: 13px; font-weight: 500; color: var(--txt); }
+  .t-msg { font-size: 12px; color: var(--txt2); margin-top: 3px; line-height: 1.5; }
+  .t-time { font-size: 11px; color: var(--txt3); margin-top: 4px; }
+
+  /* ── AI 채팅 ── */
+  .ai-header {
+    background: var(--brand);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ai-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #9FE1CB;
+  }
+  .ai-title { font-size: 14px; font-weight: 500; color: #fff; }
+  .ai-sub { font-size: 11px; color: #9FE1CB; margin-top: 1px; }
+
+  .chat-area {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 280px;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    font-family: var(--font-body);
+  }
+  .msg-ai {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    color: var(--txt);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+  }
+  .msg-user {
+    background: var(--brand);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+  }
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 10px 13px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+  }
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--txt3);
+    animation: typingBounce .9s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .15s; }
+  .typing-dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-6px); }
+  }
+
+  .quick-q {
+    padding: 0 14px 12px;
+  }
+  .quick-q-label { font-size: 11px; color: var(--txt3); margin-bottom: 8px; }
+  .quick-q-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .q-chip {
+    padding: 6px 11px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--txt2);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all .15s;
+  }
+  .q-chip:hover { background: var(--brand-light); border-color: var(--brand); color: var(--brand-dark); }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface);
+  }
+  .chat-input {
+    flex: 1;
+    border: 0.5px solid var(--border2);
+    border-radius: 22px;
+    padding: 9px 14px;
+    font-size: 13px;
+    background: var(--bg2);
+    color: var(--txt);
+    outline: none;
+    font-family: var(--font-body);
+    transition: border-color .15s;
+  }
+  .chat-input:focus { border-color: var(--brand); }
+  .chat-input::placeholder { color: var(--txt3); }
+  .chat-send {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--brand);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: #fff;
+    font-size: 15px;
+    flex-shrink: 0;
+    transition: background .15s;
+    align-self: center;
+  }
+  .chat-send:hover { background: var(--brand-mid); }
+  .ai-notice {
+    padding: 8px 14px 14px;
+    font-size: 11px;
+    color: var(--txt3);
+    line-height: 1.5;
+  }
+
+  /* ── 요금제 화면 ── */
+  .plan-intro {
+    padding: 16px 16px 8px;
+    font-size: 13px;
+    color: var(--txt2);
+    line-height: 1.6;
+  }
+  .plan-card {
+    margin: 0 14px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--rl);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .plan-card.featured { border-color: var(--brand); border-width: 1.5px; }
+  .plan-header { padding: 14px 16px 10px; background: var(--bg2); position: relative; }
+  .plan-card.featured .plan-header { background: var(--brand-light); }
+  .plan-card.eternal .plan-header { background: var(--gold-light); }
+  .plan-popular {
+    position: absolute; top: 12px; right: 12px;
+    background: #EEEDFE; color: #3C3489;
+    font-size: 10px; font-weight: 500;
+    padding: 3px 8px; border-radius: 10px;
+  }
+  .plan-name { font-size: 16px; font-weight: 500; color: var(--txt); font-family: var(--font-display); letter-spacing: .02em; }
+  .plan-price { font-size: 24px; font-weight: 500; color: var(--txt); margin-top: 3px; }
+  .plan-price span { font-size: 13px; font-weight: 400; color: var(--txt2); }
+  .plan-features { padding: 10px 16px; }
+  .plan-feat {
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 0;
+    font-size: 13px; color: var(--txt);
+  }
+  .feat-check { color: var(--brand); font-size: 15px; }
+  .feat-x { color: var(--txt3); font-size: 15px; }
+  .plan-cta {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 0 16px 14px;
+    padding: 11px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--r);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    text-align: center;
+    transition: background .15s;
+  }
+  .plan-cta:hover { background: var(--brand-mid); }
+  .plan-cta.secondary {
+    background: var(--bg2);
+    color: var(--txt2);
+    border: 0.5px solid var(--border2);
+  }
+  .plan-cta.eternal-cta { background: var(--gold); }
+  .plan-cta.eternal-cta:hover { background: #A88738; }
+
+  /* ── 설정 화면 ── */
+  .settings-section {
+    padding: 14px 16px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--txt3);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    background: var(--surface);
+    transition: background .12s;
+  }
+  .settings-row:hover { background: var(--bg2); }
+  .s-icon {
+    width: 34px; height: 34px;
+    border-radius: var(--r);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .s-label { font-size: 14px; color: var(--txt); }
+  .s-sub { font-size: 11px; color: var(--txt2); margin-top: 1px; }
+  .s-right { margin-left: auto; font-size: 14px; color: var(--txt3); }
+
+  /* 토글 */
+  .toggle {
+    width: 44px; height: 26px;
+    border-radius: 13px;
+    background: var(--border2);
+    position: relative;
+    cursor: pointer;
+    border: none;
+    transition: background .2s;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+  .toggle.on { background: var(--brand); }
+  .toggle-knob {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s;
+  }
+  .toggle.on .toggle-knob { transform: translateX(18px); }
+
+  /* ── 하단 내비게이션 ── */
+  #bottomnav {
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 6px 0 10px;
+    border: none;
+    background: none;
+    transition: opacity .15s;
+  }
+  .nav-item:active { opacity: .6; }
+  .nav-icon { font-size: 22px; color: var(--txt3); transition: color .15s; }
+  .nav-icon.active { color: var(--brand); }
+  .nav-label { font-size: 10px; color: var(--txt3); transition: color .15s; font-family: var(--font-body); }
+  .nav-label.active { color: var(--brand); font-weight: 500; }
+
+  /* ── 서브 상단바 ── */
+  .sub-topbar {
+    height: var(--top-h);
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .sub-title { font-size: 16px; font-weight: 500; color: var(--txt); flex: 1; text-align: center; }
+
+  /* ── AR 화면 ── */
+  .ar-mock {
+    margin: 14px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--rl);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .ar-viewfinder {
+    height: 180px;
+    background: var(--bg3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .ar-corner {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--brand);
+    border-style: solid;
+    border-width: 0;
+  }
+  .ar-corner.tl { top: 16px; left: 16px; border-top-width: 2px; border-left-width: 2px; border-radius: 3px 0 0 0; }
+  .ar-corner.tr { top: 16px; right: 16px; border-top-width: 2px; border-right-width: 2px; border-radius: 0 3px 0 0; }
+  .ar-corner.bl { bottom: 16px; left: 16px; border-bottom-width: 2px; border-left-width: 2px; border-radius: 0 0 0 3px; }
+  .ar-corner.br { bottom: 16px; right: 16px; border-bottom-width: 2px; border-right-width: 2px; border-radius: 0 0 3px 0; }
+  .ar-live-badge {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: .04em;
+  }
+  .ar-icon-large { font-size: 42px; color: var(--brand); opacity: .5; }
+  .ar-hint { font-size: 12px; color: var(--txt3); }
+  .ar-footer {
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--txt2);
+  }
+  .ar-start { font-size: 12px; font-weight: 500; color: var(--brand); }
+
+  .ar-features { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 14px; }
+  .ar-feat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--rl);
+    padding: 12px 14px;
+  }
+  .ar-feat-icon { font-size: 20px; color: var(--brand); }
+  .ar-feat-title { font-size: 13px; font-weight: 500; color: var(--txt); }
+  .ar-feat-sub { font-size: 11px; color: var(--txt2); margin-top: 1px; }
+  .ar-feat-btn {
+    margin-left: auto;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--r);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ar-feat-premium {
+    margin-left: auto;
+    background: #EEEDFE;
+    color: #3C3489;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── 기일 캘린더 ── */
+  .cal-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; }
+  .cal-month { font-family:var(--font-display); font-size:20px; font-weight:400; color:var(--txt); letter-spacing:.02em; }
+  .cal-nav-btn { width:34px; height:34px; border-radius:50%; border:0.5px solid var(--border2); background:var(--surface); color:var(--txt2); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .15s; }
+  .cal-nav-btn:hover { background:var(--bg2); }
+  .cal-weekdays { display:grid; grid-template-columns:repeat(7,1fr); padding:0 10px; margin-bottom:4px; }
+  .cal-wd { text-align:center; font-size:10px; font-weight:500; color:var(--txt3); padding:4px 0; letter-spacing:.04em; }
+  .cal-wd:first-child { color:#E24B4A; }
+  .cal-wd:last-child { color:#378ADD; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); padding:0 10px; gap:2px; }
+  .cal-day { aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:50%; cursor:pointer; position:relative; transition:background .12s; font-size:13px; color:var(--txt); }
+  .cal-day:hover { background:var(--bg2); }
+  .cal-day.empty { cursor:default; pointer-events:none; }
+  .cal-day.today { background:var(--brand-light); color:var(--brand-dark); font-weight:500; }
+  .cal-day.selected { background:var(--brand); color:#fff; font-weight:500; }
+  .cal-day.has-event::after { content:''; position:absolute; bottom:3px; width:4px; height:4px; border-radius:50%; background:var(--brand); }
+  .cal-day.has-event.urgent::after { background:#E24B4A; }
+  .cal-day.sun { color:#E24B4A; }
+  .cal-day.sat { color:#378ADD; }
+  .cal-day.today.sun, .cal-day.selected.sun { color:var(--brand-dark); }
+  .cal-legend { display:flex; gap:14px; padding:8px 16px 12px; border-top:0.5px solid var(--border); margin-top:6px; }
+  .cal-legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--txt3); }
+  .cal-legend-dot { width:6px; height:6px; border-radius:50%; }
+  .cal-summary-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 14px; border-bottom:0.5px solid var(--border); }
+  .cal-summary-card { background:var(--bg2); border-radius:var(--r); padding:10px 8px; text-align:center; }
+  .cal-summary-num { font-size:20px; font-weight:500; color:var(--txt); }
+  .cal-summary-label { font-size:10px; color:var(--txt3); margin-top:2px; }
+  .upcoming-section { padding:0 14px 14px; }
+  .upcoming-title { font-size:12px; font-weight:500; color:var(--txt3); letter-spacing:.06em; text-transform:uppercase; padding:14px 0 10px; border-bottom:0.5px solid var(--border); margin-bottom:2px; }
+  .event-row { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:0.5px solid var(--border); cursor:pointer; transition:opacity .12s; }
+  .event-row:last-child { border-bottom:none; }
+  .event-row:active { opacity:.7; }
+  .event-date-box { width:44px; flex-shrink:0; text-align:center; background:var(--bg2); border-radius:var(--r); padding:6px 4px; border:0.5px solid var(--border); }
+  .event-date-box.urgent { background:#FCEBEB; border-color:#E24B4A; }
+  .event-date-box.today-box { background:var(--brand-light); border-color:var(--brand); }
+  .event-month { font-size:9px; color:var(--txt3); letter-spacing:.04em; text-transform:uppercase; }
+  .event-date-box.urgent .event-month { color:#A32D2D; }
+  .event-date-box.today-box .event-month { color:var(--brand-mid); }
+  .event-day-num { font-size:18px; font-weight:500; color:var(--txt); line-height:1.2; }
+  .event-date-box.urgent .event-day-num { color:#A32D2D; }
+  .event-date-box.today-box .event-day-num { color:var(--brand-dark); }
+  .event-info { flex:1; }
+  .event-name { font-size:14px; font-weight:500; color:var(--txt); font-family:var(--font-display); letter-spacing:.01em; }
+  .event-meta { font-size:11px; color:var(--txt2); margin-top:3px; }
+  .event-dday { font-size:12px; font-weight:500; padding:3px 8px; border-radius:20px; flex-shrink:0; }
+  .dday-today { background:var(--brand); color:#fff; }
+  .dday-soon  { background:#FCEBEB; color:#A32D2D; }
+  .dday-week  { background:#FAEEDA; color:#633806; }
+  .dday-normal{ background:var(--bg2); color:var(--txt3); }
+  .event-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:15px; flex-shrink:0; }
+
+  /* ── 미디어 갤러리 ── */
+  .gallery-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .gtab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--txt3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+    font-family: var(--font-body);
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .gtab.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .gallery-item {
+    aspect-ratio: 1;
+    background: var(--bg2);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: opacity .15s;
+  }
+  .gallery-item:active { opacity: .75; }
+  .gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-item-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--bg2);
+  }
+  .gallery-item-placeholder span {
+    font-size: 10px;
+    color: var(--txt3);
+    text-align: center;
+    padding: 0 4px;
+  }
+  .gallery-video-badge {
+    position: absolute;
+    bottom: 5px; left: 5px;
+    background: rgba(0,0,0,.55);
+    color: #fff;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .gallery-count-badge {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .gallery-upload-btn {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px;
+    background: var(--bg2);
+    border: 0.5px dashed var(--border2);
+    border-radius: var(--r);
+    font-size: 12px;
+    color: var(--txt2);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all .15s;
+  }
+  .gallery-upload-btn:hover { background: var(--brand-light); border-color: var(--brand); color: var(--brand-dark); }
+
+  /* ── 라이트박스 ── */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.92);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .lightbox-img {
+    max-width: 92vw;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .lightbox-video {
+    max-width: 92vw;
+    max-height: 60vh;
+    border-radius: 8px;
+    background: #000;
+  }
+  .lightbox-caption {
+    margin-top: 14px;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .lightbox-caption-title { font-size: 14px; color: #fff; font-weight: 500; }
+  .lightbox-caption-date { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
+  .lightbox-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .lb-nav-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .lb-nav-btn:hover { background: rgba(255,255,255,.28); }
+  .lightbox-counter {
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+    min-width: 48px;
+    text-align: center;
+    line-height: 40px;
+  }
+
+  /* ── 유틸 ── */
+  .spacer { height: 16px; }
+  .divider { height: 8px; background: var(--bg2); border-top: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 상단바 -->
+  <div id="topbar">
+    <div>
+      <span class="logo-text">Æterna</span>
+      <span class="logo-sub">디지털 추모 플랫폼</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn notif-dot" aria-label="알림" onclick="alert('알림이 없습니다.')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="검색" onclick="alert('검색 기능 준비 중입니다.')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 스크롤 영역 -->
+  <div id="scroll-area">
+
+    <!-- ── 홈 피드 화면 ── -->
+    <div id="screen-home" class="screen active">
+      <!-- 필터 탭 -->
+      <div class="filter-row">
+        <div class="chip active">전체</div>
+        <div class="chip">내 추모관</div>
+        <div class="chip">이번 주 기일</div>
+        <div class="chip">주변</div>
+        <div class="chip">최신</div>
+      </div>
+
+      <!-- 기일 알림 배너 -->
+      <div class="dday-banner" onclick="openDetail('kim')">
+        <div class="dday-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="dday-info">
+          <div class="dday-title">故 김민준 기일 D-2</div>
+          <div class="dday-sub">5월 18일 · AR 추모 준비하기</div>
+        </div>
+        <button class="dday-cta">추모하기</button>
+      </div>
+
+      <!-- 내 추모관 -->
+      <div class="sec-row">
+        <span class="sec-title">내 추모관</span>
+        <span class="sec-more">전체 보기</span>
+      </div>
+
+      <div class="card" onclick="openDetail('kim')">
+        <div class="card-thumb">
+          <div class="avatar av-green">김</div>
+          <span class="pill pill-premium">프리미엄</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">故 김민준</div>
+          <div class="card-sub">1942 — 2021 · 아버지</div>
+          <div class="card-stats">
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              128
+            </div>
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              47
+            </div>
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10a9.99 9.99 0 0 1-9.95-9"/><path d="M4.6 9a9 9 0 0 1 14.8 0"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+              나무 3
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 광고 1 -->
+      <div class="ad-card" id="ad1">
+        <div class="ad-icon" style="background:#FBF5E6">🌸</div>
+        <div style="flex:1">
+          <span class="ad-badge">광고 · 맞춤 추모</span>
+          <div class="ad-title">꽃배달 — 기일 추모 꽃다발</div>
+          <div class="ad-sub">당일 배송 · 추모 전용 패키지 구성</div>
+        </div>
+        <button class="ad-close" onclick="document.getElementById('ad1').remove()">✕</button>
+      </div>
+
+      <!-- 이번 주 기일 -->
+      <div class="sec-row">
+        <span class="sec-title">이번 주 기일</span>
+        <span class="sec-more">캘린더 보기</span>
+      </div>
+
+      <div class="card" onclick="openDetail('park')">
+        <div class="card-thumb">
+          <div class="avatar av-amber">박</div>
+          <span class="pill pill-dday">D-2</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">故 박순자</div>
+          <div class="card-sub">1938 — 2019 · 외할머니 · 5월 18일</div>
+          <div class="card-stats">
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              92
+            </div>
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              31
+            </div>
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10a9.99 9.99 0 0 1-9.95-9"/><path d="M4.6 9a9 9 0 0 1 14.8 0"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+              나무 7
+            </div>
+            <div class="stat-cta">AR 추모 →</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" onclick="openDetail('lee')">
+        <div class="card-thumb">
+          <div class="avatar av-purple">이</div>
+          <span class="pill pill-free">무료</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">故 이정희</div>
+          <div class="card-sub">1955 — 2023 · 지인 · 5월 19일</div>
+          <div class="card-stats">
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              34
+            </div>
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              12
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 광고 2 -->
+      <div class="ad-card" id="ad2">
+        <div class="ad-icon" style="background:#E1F5EE">📋</div>
+        <div style="flex:1">
+          <span class="ad-badge">광고 · 법률</span>
+          <div class="ad-title">유언장 간편 작성 서비스</div>
+          <div class="ad-sub">법무사 공증 · 온라인 완결</div>
+        </div>
+        <button class="ad-close" onclick="document.getElementById('ad2').remove()">✕</button>
+      </div>
+
+      <!-- 업그레이드 배너 -->
+      <div class="upgrade-banner" onclick="goScreen('plan')">
+        <div class="upgrade-text">
+          <div class="upgrade-title">광고 없이 추모하세요</div>
+          <div class="upgrade-sub">월 9,900원 · 광고 완전 제거 + AR 추모</div>
+        </div>
+        <button class="upgrade-btn">업그레이드</button>
+      </div>
+
+      <!-- 주변 추모관 -->
+      <div class="sec-row">
+        <span class="sec-title">주변 추모관</span>
+        <span class="sec-more">지도 보기</span>
+      </div>
+
+      <div class="card" onclick="openDetail('choi')">
+        <div class="card-thumb">
+          <div class="avatar av-coral">최</div>
+          <span class="pill pill-new">신규</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">故 최영국</div>
+          <div class="card-sub">1950 — 2024 · 성남시 분당구 · 0.8km</div>
+          <div class="card-stats">
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              8
+            </div>
+            <div class="stat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              3
+            </div>
+            <div class="stat-cta" style="color:var(--txt3)">📍 0.8km</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fab-row">
+        <button class="fab" onclick="alert('추모관 만들기 기능 준비 중입니다.')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          추모관 만들기
+        </button>
+      </div>
+    </div>
+
+    <!-- ── 추모관 상세 화면 ── -->
+    <div id="screen-detail" class="screen">
+      <div class="sub-topbar">
+        <button class="icon-btn" onclick="goScreen('home')" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-title" id="detail-screen-title">추모관</span>
+        <button class="icon-btn" aria-label="공유" onclick="alert('공유 기능 준비 중입니다.')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+      </div>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- ── AI 대화 화면 ── -->
+    <div id="screen-ai" class="screen">
+      <div class="sub-topbar">
+        <button class="icon-btn" onclick="goScreen('detail')" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-title">AI 생애복원 · Living Memory</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ai-header">
+        <div class="ai-dot"></div>
+        <div>
+          <div class="ai-title">故 김민준 — AI 메모리</div>
+          <div class="ai-sub">생전 기록 기반 · Claude AI 구동</div>
+        </div>
+      </div>
+      <div class="chat-area" id="chat-msgs">
+        <div class="msg msg-ai">안녕하세요. 저는 아버지의 생전 기록을 바탕으로 만들어진 AI 메모리입니다. 어떤 이야기를 나눌까요?</div>
+      </div>
+      <div class="quick-q">
+        <div class="quick-q-label">자주 묻는 질문</div>
+        <div class="quick-q-chips">
+          <div class="q-chip" onclick="quickAsk('아버지가 가장 좋아하셨던 것은 무엇인가요?')">좋아하신 것</div>
+          <div class="q-chip" onclick="quickAsk('자식들에게 하고 싶은 말씀이 있으신가요?')">남기고 싶은 말</div>
+          <div class="q-chip" onclick="quickAsk('젊은 시절 꿈이 무엇이었나요?')">젊은 시절 꿈</div>
+          <div class="q-chip" onclick="quickAsk('가장 행복했던 순간은 언제인가요?')">행복했던 순간</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" placeholder="아버지께 여쭤보세요..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="chat-send" onclick="sendChat()" aria-label="전송">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div class="ai-notice">⚠ 이 대화는 AI가 생성한 내용입니다. 실제 고인의 발언이 아니며, 유가족의 명시적 동의 기반으로 운영됩니다.</div>
+    </div>
+
+    <!-- ── AR 화면 ── -->
+    <div id="screen-ar" class="screen">
+      <div class="sub-topbar">
+        <button class="icon-btn" onclick="goScreen('detail')" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-title">AR 추모 · Ceremony Spot</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ar-mock">
+        <div class="ar-viewfinder" onclick="alert('실제 앱에서는 카메라가 활성화되어 AR 추모 공간이 열립니다.')">
+          <div class="ar-live-badge">AR LIVE</div>
+          <div class="ar-corner tl"></div>
+          <div class="ar-corner tr"></div>
+          <div class="ar-corner bl"></div>
+          <div class="ar-corner br"></div>
+          <div class="ar-icon-large">◈</div>
+          <div class="ar-hint">카메라를 켜서 AR 추모 공간을 열어보세요</div>
+        </div>
+        <div class="ar-footer">
+          <span>현재 위치에서 추모 가능</span>
+          <span class="ar-start">시작하기 →</span>
+        </div>
+      </div>
+      <div class="ar-features">
+        <div class="ar-feat-row">
+          <div class="ar-feat-icon">🌱</div>
+          <div style="flex:1">
+            <div class="ar-feat-title">AR 헌화 → 나무 심기</div>
+            <div class="ar-feat-sub">AR로 꽃을 올리면 실제 나무 1그루 기부</div>
+          </div>
+          <button class="ar-feat-btn" onclick="alert('AR 헌화가 완료되었습니다. 故 김민준님의 이름으로 나무 1그루가 심어집니다.')">헌화하기</button>
+        </div>
+        <div class="ar-feat-row">
+          <div class="ar-feat-icon">📍</div>
+          <div style="flex:1">
+            <div class="ar-feat-title">GPS 장소 추모</div>
+            <div class="ar-feat-sub">자주 가시던 곳 방문 시 자동 알림</div>
+          </div>
+        </div>
+        <div class="ar-feat-row">
+          <div class="ar-feat-icon">👥</div>
+          <div style="flex:1">
+            <div class="ar-feat-title">가족 동시 추모</div>
+            <div class="ar-feat-sub">세계 어디서든 같은 AR 공간에서</div>
+          </div>
+          <div class="ar-feat-premium">프리미엄</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 요금제 화면 ── -->
+    <div id="screen-plan" class="screen">
+      <div class="sub-topbar">
+        <button class="icon-btn" onclick="goScreen('home')" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-title">요금제</span>
+        <div style="width:36px"></div>
+      </div>
+      <div class="plan-intro">광고 없는 추모 환경을 원하시면 프리미엄으로 업그레이드하세요. 언제든 해지 가능합니다.</div>
+
+      <div class="spacer"></div>
+
+      <div class="plan-card">
+        <div class="plan-header">
+          <div class="plan-name">베이직</div>
+          <div class="plan-price">무료 <span>· 광고 포함</span></div>
+        </div>
+        <div class="plan-features">
+          <div class="plan-feat"><span class="feat-check">✓</span> 추모관 1개</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 사진 50장 업로드</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 텍스트 추모 기능</div>
+          <div class="plan-feat"><span class="feat-x">✕</span> AR 추모 공간</div>
+          <div class="plan-feat"><span class="feat-x">✕</span> AI 생애복원 대화</div>
+        </div>
+        <button class="plan-cta secondary">현재 플랜</button>
+      </div>
+
+      <div class="plan-card featured">
+        <div class="plan-header">
+          <div class="plan-popular">인기</div>
+          <div class="plan-name">패밀리</div>
+          <div class="plan-price">9,900 <span>원/월 · 광고 제거</span></div>
+        </div>
+        <div class="plan-features">
+          <div class="plan-feat"><span class="feat-check">✓</span> 추모관 5개</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 동영상 업로드</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> AR 추모 공간 (기본)</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 광고 완전 제거</div>
+          <div class="plan-feat"><span class="feat-x">✕</span> AI 생애복원 대화</div>
+        </div>
+        <button class="plan-cta" onclick="alert('결제 기능 준비 중입니다. 베타 기간에는 무료로 체험하실 수 있습니다.')">업그레이드</button>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-header">
+          <div class="plan-name">레거시</div>
+          <div class="plan-price">29,900 <span>원/월</span></div>
+        </div>
+        <div class="plan-features">
+          <div class="plan-feat"><span class="feat-check">✓</span> 무제한 추모관</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> AI 생애복원 대화</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 멀티유저 AR 세션</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 타임캡슐 기능</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 광고 완전 제거</div>
+        </div>
+        <button class="plan-cta" onclick="alert('결제 기능 준비 중입니다.')">업그레이드</button>
+      </div>
+
+      <div class="plan-card eternal">
+        <div class="plan-header" style="background:var(--gold-light)">
+          <div class="plan-name" style="color:var(--gold)">이터널</div>
+          <div class="plan-price" style="color:var(--txt)">499,000 <span>원 일시불</span></div>
+        </div>
+        <div class="plan-features">
+          <div class="plan-feat"><span class="feat-check">✓</span> 레거시 전체 포함</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 100년 영구 보존 보장</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 블록체인 자산화 (NFT)</div>
+          <div class="plan-feat"><span class="feat-check">✓</span> 전담 큐레이터 배정</div>
+        </div>
+        <button class="plan-cta eternal-cta" onclick="alert('이터널 플랜 문의: contact@eterna.kr')">영구 보존하기</button>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ── 기일 캘린더 화면 ── -->
+    <div id="screen-calendar" class="screen">
+      <div class="sub-topbar">
+        <div style="width:36px"></div>
+        <span class="sub-title">기일 캘린더</span>
+        <button class="icon-btn" aria-label="기일 추가" onclick="alert('기일 추가 기능 준비 중입니다.')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <!-- 요약 통계 -->
+      <div class="cal-summary-row">
+        <div class="cal-summary-card">
+          <div class="cal-summary-num" style="color:#E24B4A">2</div>
+          <div class="cal-summary-label">이번 달 기일</div>
+        </div>
+        <div class="cal-summary-card">
+          <div class="cal-summary-num" style="color:var(--brand)">2</div>
+          <div class="cal-summary-label">D-7 이내</div>
+        </div>
+        <div class="cal-summary-card">
+          <div class="cal-summary-num">4</div>
+          <div class="cal-summary-label">전체 기일</div>
+        </div>
+      </div>
+
+      <!-- 월 네비게이션 -->
+      <div class="cal-header">
+        <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+        <div class="cal-month" id="cal-month-label">2026년 5월</div>
+        <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+      </div>
+
+      <!-- 요일 헤더 -->
+      <div class="cal-weekdays">
+        <div class="cal-wd">일</div><div class="cal-wd">월</div>
+        <div class="cal-wd">화</div><div class="cal-wd">수</div>
+        <div class="cal-wd">목</div><div class="cal-wd">금</div>
+        <div class="cal-wd">토</div>
+      </div>
+
+      <!-- 날짜 그리드 -->
+      <div class="cal-grid" id="cal-grid"></div>
+
+      <!-- 범례 -->
+      <div class="cal-legend">
+        <div class="cal-legend-item">
+          <div class="cal-legend-dot" style="background:#E24B4A"></div>
+          D-7 이내
+        </div>
+        <div class="cal-legend-item">
+          <div class="cal-legend-dot" style="background:var(--brand)"></div>
+          기일 있음
+        </div>
+        <div class="cal-legend-item">
+          <div class="cal-legend-dot" style="background:var(--bg3);border:0.5px solid var(--border2)"></div>
+          오늘
+        </div>
+      </div>
+
+      <div style="height:0.5px;background:var(--border)"></div>
+
+      <!-- 다가오는 기일 목록 -->
+      <div class="upcoming-section">
+        <div class="upcoming-title">다가오는 기일</div>
+        <div id="upcoming-list"></div>
+      </div>
+
+      <!-- 광고 -->
+      <div class="ad-card" style="margin:0 14px 14px" id="cal-ad">
+        <div class="ad-icon" style="background:#FBF5E6">🌸</div>
+        <div style="flex:1">
+          <span class="ad-badge">광고 · 기일 맞춤</span>
+          <div class="ad-title">꽃배달 — 기일 당일 배송 예약</div>
+          <div class="ad-sub">D-3 사전 주문 시 10% 할인</div>
+        </div>
+        <button class="ad-close" onclick="document.getElementById('cal-ad').remove()">✕</button>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ── 설정 화면 ── -->
+    <div id="screen-settings" class="screen">
+      <div class="sub-topbar">
+        <div style="width:36px"></div>
+        <span class="sub-title">설정</span>
+        <div style="width:36px"></div>
+      </div>
+
+      <div class="settings-section">계정</div>
+      <div class="settings-row" onclick="alert('프로필 편집 기능 준비 중입니다.')">
+        <div class="s-icon" style="background:#E1F5EE; color:var(--brand)">👤</div>
+        <div style="flex:1">
+          <div class="s-label">프로필 편집</div>
+          <div class="s-sub">이름·사진 변경</div>
+        </div>
+        <span class="s-right">›</span>
+      </div>
+      <div class="settings-row" onclick="goScreen('plan')">
+        <div class="s-icon" style="background:#EEEDFE">⭐</div>
+        <div style="flex:1">
+          <div class="s-label">요금제</div>
+          <div class="s-sub">베이직 플랜 (무료)</div>
+        </div>
+        <span class="s-right">›</span>
+      </div>
+
+      <div class="settings-section">알림</div>
+      <div class="settings-row">
+        <div class="s-icon" style="background:#FAEEDA">🔔</div>
+        <div style="flex:1">
+          <div class="s-label">기일 알림</div>
+          <div class="s-sub">D-7, D-1, 당일</div>
+        </div>
+        <button class="toggle on" id="t1" onclick="toggleSetting('t1')"><div class="toggle-knob"></div></button>
+      </div>
+      <div class="settings-row">
+        <div class="s-icon" style="background:#E1F5EE">📍</div>
+        <div style="flex:1">
+          <div class="s-label">GPS 추모 알림</div>
+          <div class="s-sub">고인의 장소 방문 시</div>
+        </div>
+        <button class="toggle on" id="t2" onclick="toggleSetting('t2')"><div class="toggle-knob"></div></button>
+      </div>
+
+      <div class="settings-section">광고 · 개인정보</div>
+      <div class="settings-row">
+        <div class="s-icon" style="background:#F4F3EF">📢</div>
+        <div style="flex:1">
+          <div class="s-label">맞춤형 광고</div>
+          <div class="s-sub">추모 맥락 광고 허용</div>
+        </div>
+        <button class="toggle on" id="t3" onclick="toggleSetting('t3')"><div class="toggle-knob"></div></button>
+      </div>
+      <div class="settings-row" onclick="alert('개인정보 처리방침 페이지로 이동합니다.')">
+        <div class="s-icon" style="background:#F4F3EF">🔒</div>
+        <div style="flex:1">
+          <div class="s-label">개인정보 처리방침</div>
+        </div>
+        <span class="s-right">›</span>
+      </div>
+      <div class="settings-row" onclick="alert('AI 데이터 동의 관리 화면으로 이동합니다.')">
+        <div class="s-icon" style="background:#F4F3EF">🛡</div>
+        <div style="flex:1">
+          <div class="s-label">AI 데이터 동의 관리</div>
+          <div class="s-sub">생애복원 엔진 학습 범위</div>
+        </div>
+        <span class="s-right">›</span>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- 하단 내비게이션 -->
+  <div id="bottomnav">
+    <button class="nav-item" onclick="goScreen('home')" id="nav-home">
+      <svg width="22" height="22" class="nav-icon active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="nav-label active">홈</span>
+    </button>
+    <button class="nav-item" onclick="goScreen('detail')" id="nav-memorial">
+      <svg width="22" height="22" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10a9.99 9.99 0 0 1-9.95-9"/><path d="M4.6 9a9 9 0 0 1 14.8 0"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+      <span class="nav-label">추모관</span>
+    </button>
+    <button class="nav-item" onclick="goScreen('calendar')" id="nav-calendar">
+      <svg width="22" height="22" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="nav-label">기일</span>
+    </button>
+    <button class="nav-item" onclick="goScreen('plan')" id="nav-plan">
+      <svg width="22" height="22" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="nav-label">플랜</span>
+    </button>
+    <button class="nav-item" onclick="goScreen('settings')" id="nav-settings">
+      <svg width="22" height="22" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="nav-label">설정</span>
+    </button>
+  </div>
+</div>
+
+<!-- 라이트박스 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="닫기">✕</button>
+  <div id="lb-media"></div>
+  <div class="lightbox-caption">
+    <div class="lightbox-caption-title" id="lb-title"></div>
+    <div class="lightbox-caption-date" id="lb-date"></div>
+  </div>
+  <div class="lightbox-nav">
+    <button class="lb-nav-btn" onclick="lbNav(-1)" aria-label="이전">‹</button>
+    <div class="lightbox-counter" id="lb-counter"></div>
+    <button class="lb-nav-btn" onclick="lbNav(1)" aria-label="다음">›</button>
+  </div>
+</div>
+
+<script>
+const MEMORIALS = {
+  kim: {
+    name: '故 김민준', life: '1942. 3. 12 — 2021. 5. 14', rel: '아버지',
+    av: 'av-green', initial: '김', hearts: 128, msgs: 47, trees: 3,
+    media: [
+      { type: 'photo', label: '가족 사진', date: '2018년 여름', color: '#C8DDD0', icon: '👨‍👩‍👧‍👦' },
+      { type: 'photo', label: '텃밭에서', date: '2019년 봄', color: '#D4E8C8', icon: '🌱' },
+      { type: 'video', label: '손자 돌잔치', date: '2016년', color: '#E8E0C8', icon: '🎂', duration: '2:34' },
+      { type: 'photo', label: '칠순 잔치', date: '2012년', color: '#C8D8E8', icon: '🎉' },
+      { type: 'photo', label: '젊은 시절', date: '1975년', color: '#E8D0C8', icon: '📷' },
+      { type: 'video', label: '마지막 추석', date: '2020년', color: '#D8C8E8', icon: '🌕', duration: '1:12' },
+      { type: 'photo', label: '고향 방문', date: '2015년', color: '#C8E8E0', icon: '🏡' },
+      { type: 'photo', label: '손녀와 함께', date: '2017년', color: '#E8E8C8', icon: '👧' },
+    ],
+    timeline: [
+      { y: '1942년 3월', t: '경북 안동에서 출생', s: '7남매 중 장남으로 태어남' },
+      { y: '1965년', t: '군 복무 후 상경', s: '서울에서 직장 생활 시작' },
+      { y: '1968년', t: '결혼 · 가정 꾸림', s: '슬하 2남 1녀' },
+      { y: '1985년', t: '자영업 시작', s: '20년간 가족을 먹여 살린 터전' },
+      { y: '2010년', t: '은퇴 후 텃밭 농사', s: '손자들과 함께한 마지막 10년' },
+    ],
+    tributes: [
+      { name: '김서연', av: '연', msg: '아버지, 오늘도 보고 싶어요. 텃밭에 상추가 잘 자라고 있어요.', time: '2시간 전' },
+      { name: '박준혁', av: '혁', msg: '장인어른, 따님 잘 모시겠습니다. 편히 쉬세요.', time: '어제' },
+      { name: '김민수', av: '수', msg: '형, 보고 싶다. 오늘 아버지 생각 많이 났어.', time: '3일 전' },
+    ]
+  },
+  park: {
+    name: '故 박순자', life: '1938. 7. 3 — 2019. 5. 18', rel: '외할머니',
+    av: 'av-amber', initial: '박', hearts: 92, msgs: 31, trees: 7,
+    media: [
+      { type: 'photo', label: '가족 모임', date: '2010년 설날', color: '#E8DCC8', icon: '🏠' },
+      { type: 'photo', label: '잔치국수', date: '2015년 추석', color: '#C8E8D0', icon: '🍜' },
+      { type: 'video', label: '팔순 잔치', date: '2018년', color: '#D8C8E8', icon: '🎊', duration: '3:45' },
+      { type: 'photo', label: '꽃밭에서', date: '2016년 봄', color: '#E8C8D0', icon: '🌸' },
+    ],
+    timeline: [
+      { y: '1938년', t: '전북 전주 출생', s: '농촌 가정의 장녀로 태어남' },
+      { y: '1960년', t: '결혼', s: '슬하 3녀' },
+      { y: '1980년대', t: '손자 손녀들과의 시간', s: '명절마다 온 가족이 모이던 집' },
+    ],
+    tributes: [
+      { name: '이지은', av: '지', msg: '할머니, 할머니의 잔치국수 맛이 아직도 생각나요. 보고 싶어요.', time: '1일 전' },
+      { name: '박서준', av: '서', msg: '외할머니, 편히 쉬세요. 항상 그리울 거예요.', time: '5일 전' },
+    ]
+  },
+  lee: {
+    name: '故 이정희', life: '1955. 11. 22 — 2023. 5. 19', rel: '지인',
+    av: 'av-purple', initial: '이', hearts: 34, msgs: 12, trees: 0,
+    media: [
+      { type: 'photo', label: '교직 시절', date: '1995년', color: '#D0C8E8', icon: '📚' },
+      { type: 'photo', label: '졸업식', date: '2008년', color: '#C8D8E8', icon: '🎓' },
+    ],
+    timeline: [
+      { y: '1955년', t: '서울 출생', s: '' },
+      { y: '1978년', t: '대학 졸업 후 교직 생활', s: '30년간 중학교 국어 교사' },
+    ],
+    tributes: [
+      { name: '정현우', av: '현', msg: '선생님, 감사했습니다. 항상 기억하겠습니다.', time: '2일 전' },
+    ]
+  },
+  choi: {
+    name: '故 최영국', life: '1950. 4. 8 — 2024. 2. 11', rel: '지역 주민',
+    av: 'av-coral', initial: '최', hearts: 8, msgs: 3, trees: 0,
+    media: [
+      { type: 'photo', label: '사진', date: '2020년', color: '#E8C8C8', icon: '📷' },
+    ],
+    timeline: [{ y: '1950년', t: '경기 성남 출생', s: '' }],
+    tributes: [{ name: '최미래', av: '미', msg: '아버지, 편히 쉬세요.', time: '1주 전' }]
+  }
+};
+
+let currentScreen = 'home';
+let currentMemorial = 'kim';
+let isTyping = false;
+let lbItems = [];
+let lbIdx = 0;
+let activeGalleryTab = 'all';
+
+const AI_PRESET = {
+  '아버지가 가장 좋아하셨던 것은 무엇인가요?': '텃밭에서 채소를 기르는 걸 정말 좋아했지. 특히 상추랑 고추. 손에 흙 묻히고 있으면 마음이 편했거든. 손자 녀석들 데리고 나가서 같이 물 주던 게 제일 즐거웠어.',
+  '자식들에게 하고 싶은 말씀이 있으신가요?': '너희가 건강하고 서로 의지하며 살면 그게 제일이야. 아버지는 항상 너희 곁에 있을 테니까 힘들 때 생각해줘. 그리고… 밥은 꼭 챙겨 먹어라.',
+  '젊은 시절 꿈이 무엇이었나요?': '사실 선생님이 되고 싶었어. 시골 아이들 가르치는 선생님. 형편이 안 되서 포기했지만 후회는 없어. 너희를 가르치는 게 내 인생의 가장 큰 보람이었으니까.',
+  '가장 행복했던 순간은 언제인가요?': '너희 셋이 밥상에 둘러앉아 있을 때. 특별한 게 없어도, 그냥 다 같이 있으면 그게 제일 행복했어. 아버지한테 필요한 건 그것뿐이었거든.'
+};
+
+/* ── 갤러리 탭 전환 ── */
+function switchGalleryTab(tab) {
+  activeGalleryTab = tab;
+  document.querySelectorAll('.gtab').forEach(t => t.classList.remove('active'));
+  document.getElementById('gtab-' + tab).classList.add('active');
+  renderGalleryGrid(currentMemorial, tab);
+}
+
+function renderGalleryGrid(id, tab) {
+  const m = MEMORIALS[id];
+  const items = tab === 'all' ? m.media
+    : tab === 'photo' ? m.media.filter(x => x.type === 'photo')
+    : m.media.filter(x => x.type === 'video');
+
+  const container = document.getElementById('gallery-grid');
+  if (!container) return;
+
+  if (items.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 0;color:var(--txt3);font-size:13px">${tab === 'video' ? '등록된 동영상이 없습니다' : '등록된 사진이 없습니다'}</div>`;
+    return;
+  }
+
+  lbItems = items;
+  container.innerHTML = items.map((item, i) => `
+    <div class="gallery-item" onclick="openLightbox(${i})">
+      <div class="gallery-item-placeholder" style="background:${item.color}20">
+        <span style="font-size:28px">${item.icon}</span>
+        <span>${item.label}</span>
+      </div>
+      ${item.type === 'video' ? `<div class="gallery-video-badge">▶ ${item.duration}</div>` : ''}
+      ${i === 5 && items.length > 6 ? `<div class="gallery-count-badge">+${items.length - 5}</div>` : ''}
+    </div>
+  `).slice(0, 9).join('');
+}
+
+/* ── 라이트박스 ── */
+function openLightbox(idx) {
+  lbIdx = idx;
+  renderLightboxItem();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderLightboxItem() {
+  const item = lbItems[lbIdx];
+  const media = document.getElementById('lb-media');
+  if (item.type === 'video') {
+    media.innerHTML = `
+      <div class="lightbox-video" style="width:min(360px,88vw);height:200px;background:${item.color}30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:10px;cursor:pointer" onclick="alert('실제 앱에서는 동영상이 재생됩니다.')">
+        <span style="font-size:48px">${item.icon}</span>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);padding:8px 16px;border-radius:20px">
+          <span style="color:#fff;font-size:20px">▶</span>
+          <span style="color:#fff;font-size:13px">${item.duration}</span>
+        </div>
+      </div>`;
+  } else {
+    media.innerHTML = `
+      <div style="width:min(360px,88vw);height:260px;background:${item.color}30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:10px">
+        <span style="font-size:64px">${item.icon}</span>
+      </div>`;
+  }
+  document.getElementById('lb-title').textContent = item.label;
+  document.getElementById('lb-date').textContent = item.date;
+  document.getElementById('lb-counter').textContent = `${lbIdx + 1} / ${lbItems.length}`;
+}
+
+function lbNav(dir) {
+  lbIdx = (lbIdx + dir + lbItems.length) % lbItems.length;
+  renderLightboxItem();
+}
+
+function closeLightbox(e) {
+  if (e && e.target !== document.getElementById('lightbox') && !e.currentTarget.classList.contains('lightbox-close')) return;
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft') lbNav(-1);
+  if (e.key === 'ArrowRight') lbNav(1);
+  if (e.key === 'Escape') { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow = ''; }
+});
+
+/* ── 기일 데이터 ── */
+const ANNIVERSARIES = [
+  { id:'kim',  name:'故 김민준', rel:'아버지',    month:5,  day:14, av:'av-green',  initial:'김' },
+  { id:'park', name:'故 박순자', rel:'외할머니',  month:5,  day:18, av:'av-amber',  initial:'박' },
+  { id:'lee',  name:'故 이정희', rel:'지인',      month:5,  day:19, av:'av-purple', initial:'이' },
+  { id:'choi', name:'故 최영국', rel:'지역 주민', month:6,  day:8,  av:'av-coral',  initial:'최' },
+];
+
+let calYear = 2026;
+let calMonth = 5; // 1-based
+
+function ddayLabel(month, day) {
+  const today = new Date(2026, 4, 16); // 2026-05-16 기준
+  const target = new Date(2026, month - 1, day);
+  const diff = Math.round((target - today) / 86400000);
+  if (diff === 0) return { text: 'D-Day', cls: 'dday-today' };
+  if (diff > 0 && diff <= 3)  return { text: `D-${diff}`, cls: 'dday-soon' };
+  if (diff > 0 && diff <= 7)  return { text: `D-${diff}`, cls: 'dday-week' };
+  if (diff > 0)               return { text: `D-${diff}`, cls: 'dday-normal' };
+  return { text: `D+${Math.abs(diff)}`, cls: 'dday-normal' };
+}
+
+function renderCalendar() {
+  const KOR_MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('cal-month-label').textContent = `${calYear}년 ${KOR_MONTHS[calMonth-1]}`;
+
+  const firstDay = new Date(calYear, calMonth - 1, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+  const eventDays = new Set(
+    ANNIVERSARIES.filter(a => a.month === calMonth).map(a => a.day)
+  );
+  const urgentDays = new Set(
+    ANNIVERSARIES.filter(a => {
+      if (a.month !== calMonth) return false;
+      const today = new Date(2026, 4, 16);
+      const target = new Date(2026, a.month - 1, a.day);
+      const diff = Math.round((target - today) / 86400000);
+      return diff >= 0 && diff <= 7;
+    }).map(a => a.day)
+  );
+
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = (firstDay + d - 1) % 7;
+    const isToday = calYear === 2026 && calMonth === 5 && d === 16;
+    const hasEvent = eventDays.has(d);
+    const isUrgent = urgentDays.has(d);
+    let cls = 'cal-day';
+    if (dow === 0) cls += ' sun';
+    if (dow === 6) cls += ' sat';
+    if (isToday) cls += ' today';
+    if (hasEvent) cls += ' has-event';
+    if (isUrgent) cls += ' urgent';
+    html += `<div class="${cls}" onclick="calDayClick(${d})">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+  renderUpcoming();
+}
+
+function renderUpcoming() {
+  const today = new Date(2026, 4, 16);
+  const sorted = [...ANNIVERSARIES]
+    .map(a => {
+      const target = new Date(2026, a.month - 1, a.day);
+      const diff = Math.round((target - today) / 86400000);
+      return { ...a, diff };
+    })
+    .filter(a => a.diff >= -30)
+    .sort((a, b) => a.diff - b.diff);
+
+  const KOR_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('upcoming-list').innerHTML = sorted.map(a => {
+    const { text, cls } = ddayLabel(a.month, a.day);
+    const boxCls = a.diff === 0 ? 'today-box' : a.diff <= 7 && a.diff >= 0 ? 'urgent' : '';
+    return `
+      <div class="event-row" onclick="openDetail('${a.id}')">
+        <div class="event-date-box ${boxCls}">
+          <div class="event-month">${KOR_MONTHS_SHORT[a.month-1]}</div>
+          <div class="event-day-num">${a.day}</div>
+        </div>
+        <div class="event-avatar ${a.av}">${a.initial}</div>
+        <div class="event-info">
+          <div class="event-name">${a.name}</div>
+          <div class="event-meta">${a.rel} · ${a.month}월 ${a.day}일 기일</div>
+        </div>
+        <div class="event-dday ${cls}">${text}</div>
+      </div>`;
+  }).join('');
+}
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 12) { calMonth = 1; calYear++; }
+  if (calMonth < 1)  { calMonth = 12; calYear--; }
+  renderCalendar();
+}
+
+function calDayClick(day) {
+  const ann = ANNIVERSARIES.find(a => a.month === calMonth && a.day === day);
+  if (ann) openDetail(ann.id);
+}
+
+/* ── 화면 전환 ── */
+function goScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const navMap = { home:'nav-home', detail:'nav-memorial', calendar:'nav-calendar', plan:'nav-plan', settings:'nav-settings', ai:null, ar:null };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.querySelectorAll('.nav-icon, .nav-label').forEach(el => el.classList.remove('active'));
+  });
+  const navId = navMap[name];
+  if (navId) {
+    const el = document.getElementById(navId);
+    if (el) {
+      el.querySelector('.nav-icon').classList.add('active');
+      el.querySelector('.nav-label').classList.add('active');
+    }
+  }
+  document.getElementById('scroll-area').scrollTop = 0;
+  currentScreen = name;
+  if (name === 'calendar') renderCalendar();
+}
+
+function openDetail(id) {
+  currentMemorial = id;
+  activeGalleryTab = 'all';
+  const m = MEMORIALS[id];
+  document.getElementById('detail-screen-title').textContent = m.name;
+  lbItems = m.media;
+
+  const tl = m.timeline.map(t => `
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-title">${t.t}</div>
+        ${t.s ? `<div class="tl-sub">${t.s}</div>` : ''}
+        <div class="tl-date">${t.y}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const tribs = m.tributes.map(t => `
+    <div class="tribute-item">
+      <div class="t-avatar">${t.av}</div>
+      <div style="flex:1">
+        <div class="t-name">${t.name}</div>
+        <div class="t-msg">${t.msg}</div>
+        <div class="t-time">${t.time}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const photoCount = m.media.filter(x => x.type === 'photo').length;
+  const videoCount = m.media.filter(x => x.type === 'video').length;
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-avatar ${m.av}">${m.initial}</div>
+      <div class="detail-name">${m.name}</div>
+      <div class="detail-dates">${m.life}</div>
+      <div class="detail-stats-row">
+        <div class="ds"><div class="ds-num">${m.hearts}</div><div class="ds-label">헌화</div></div>
+        <div class="ds"><div class="ds-num">${m.msgs}</div><div class="ds-label">추모글</div></div>
+        <div class="ds"><div class="ds-num">${m.trees}</div><div class="ds-label">나무</div></div>
+      </div>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feat-btn" onclick="goScreen('ai')">
+        <div class="feat-icon">🧠</div>
+        <div class="feat-label">AI 대화</div>
+      </div>
+      <div class="feat-btn" onclick="goScreen('ar')">
+        <div class="feat-icon">◈</div>
+        <div class="feat-label">AR 추모</div>
+      </div>
+      <div class="feat-btn" onclick="alert('헌화가 완료되었습니다. 감사합니다.')">
+        <div class="feat-icon">🌸</div>
+        <div class="feat-label">헌화</div>
+      </div>
+      <div class="feat-btn" onclick="alert('추모글 작성 기능 준비 중입니다.')">
+        <div class="feat-icon">✏️</div>
+        <div class="feat-label">추모글</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── 미디어 갤러리 ── -->
+    <div class="detail-section" style="padding-top:2px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 0">
+        <div class="detail-sec-title" style="border:none;margin:0;padding:0">추억 갤러리</div>
+        <div style="font-size:11px;color:var(--txt3)">사진 ${photoCount} · 동영상 ${videoCount}</div>
+      </div>
+      <div class="gallery-tabs" style="margin-top:10px">
+        <button class="gtab active" id="gtab-all" onclick="switchGalleryTab('all')">전체 ${m.media.length}</button>
+        <button class="gtab" id="gtab-photo" onclick="switchGalleryTab('photo')">사진 ${photoCount}</button>
+        <button class="gtab" id="gtab-video" onclick="switchGalleryTab('video')">동영상 ${videoCount}</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <button class="gallery-upload-btn" onclick="alert('사진·동영상 추가 기능 준비 중입니다.')">
+        <span style="font-size:16px">+</span> 사진 · 동영상 추가
+      </button>
+    </div>
+
+    <div class="divider" style="margin-top:14px"></div>
+
+    <div class="detail-section">
+      <div class="detail-sec-title">생애 타임라인</div>
+      <div class="timeline">${tl}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="detail-section">
+      <div class="detail-sec-title">추모글</div>
+      <div class="tribute-list">${tribs}</div>
+    </div>
+    <div class="spacer"></div>
+  `;
+
+  renderGalleryGrid(id, 'all');
+  goScreen('detail');
+}
+
+function toggleSetting(id) {
+  document.getElementById(id).classList.toggle('on');
+}
+
+function addMsg(text, role) {
+  const area = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + role;
+  div.textContent = text;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function showTyping() {
+  const area = document.getElementById('chat-msgs');
+  const t = document.createElement('div');
+  t.className = 'typing-indicator';
+  t.id = 'typing';
+  t.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  area.appendChild(t);
+  area.scrollTop = area.scrollHeight;
+}
+
+async function respondTo(q) {
+  if (isTyping) return;
+  isTyping = true;
+  showTyping();
+  await new Promise(r => setTimeout(r, 1200));
+  document.getElementById('typing')?.remove();
+  if (AI_PRESET[q]) {
+    addMsg(AI_PRESET[q], 'ai');
+    isTyping = false;
+    return;
+  }
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: '당신은 故 김민준(1942~2021) 어르신의 생전 기록 기반 AI 메모리입니다. 경북 안동 출신, 텃밭 가꾸기를 사랑했고, 자식 셋을 위해 평생 헌신한 분입니다. 따뜻하고 진솔하게 1인칭으로 짧게(3~4문장) 답하세요.',
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    addMsg(data.content?.[0]?.text || '잠시 생각 중이야... 다시 물어봐줘.', 'ai');
+  } catch {
+    addMsg('지금은 조금 힘드네. 잠시 후에 다시 이야기하자꾸나.', 'ai');
+  }
+  isTyping = false;
+}
+
+function quickAsk(q) {
+  addMsg(q, 'user');
+  respondTo(q);
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q || isTyping) return;
+  input.value = '';
+  addMsg(q, 'user');
+  respondTo(q);
+}
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', function() {
+    this.closest('.filter-row').querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
